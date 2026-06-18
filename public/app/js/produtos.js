@@ -162,7 +162,9 @@ window.addEventListener("DOMContentLoaded", () => {
     root.querySelector("#ep_addRow").addEventListener("click", () => {
       if (!ings.length) { UI.toast("Cadastre ingredientes antes de editar a receita.", "warn"); return; }
       const tbody = root.querySelector("#recipeTable tbody");
-      if (tbody.querySelector(".muted")) tbody.innerHTML = "";
+      // Remove apenas a mensagem de "Sem ingredientes na receita", não as linhas existentes
+      const emptyRow = tbody.querySelector("td[colspan]");
+      if (emptyRow) tbody.innerHTML = "";
       const newRow = document.createElement("tr");
       newRow.innerHTML = recipeRowInner({ ing: ings[0].id, qty: 0 }, ings);
       tbody.appendChild(newRow);
