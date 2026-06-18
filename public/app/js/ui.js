@@ -46,9 +46,10 @@
 
   // SIDEBAR + TOPBAR render
   function renderShell(activeKey, title) {
-    const brand = DB.get("settings.brand");
-    const tagline = DB.get("settings.tagline");
-    const user = DB.get("user");
+    const settings = DB.get("settings") || {};
+    const brand = settings.brand || "";
+    const tagline = settings.tagline || "";
+    const user = DB.get("user") || { name: "", role: "", initials: "" };
 
     const navHtml = PAGES.map(p => `
       <a class="nav-item ${p.key === activeKey ? "active" : ""}" href="${p.href}" data-page="${p.key}">
@@ -71,8 +72,8 @@
             <span class="ico"></span><span>Alternar tema</span>
           </button>
           <div class="user-chip">
-            <div class="avatar">${user.initials}</div>
-            <div class="meta">${user.name}<small>${user.role}</small></div>
+            <div class="avatar">${user.initials || ""}</div>
+            <div class="meta">${user.name || ""}<small>${user.role || ""}</small></div>
           </div>
         </div>
       </aside>
@@ -122,10 +123,11 @@
     document.getElementById("cmdkInput").addEventListener("input", renderCmdk);
     document.getElementById("notifBtn").addEventListener("click", () => {
       // Notificações calculadas a partir dos dados reais
-      const low = DB.get("ingredients").filter(i => i.stock <= i.min);
+      const ingredients = DB.get("ingredients") || [];
+      const low = ingredients.filter(i => i.stock <= i.min);
       const msgs = [];
       if (low.length) msgs.push(`${low.length} ingrediente(s) abaixo do mínimo`);
-      const cash = DB.get("cash");
+      const cash = DB.get("cash") || { status: "fechado" };
       if (cash.status === "aberto") msgs.push("caixa aberto");
       toast(msgs.length ? "Alertas: " + msgs.join(" · ") : "Nenhum alerta no momento.", msgs.length ? "warn" : "info");
     });
@@ -148,8 +150,8 @@
     const list = document.getElementById("cmdkList");
     const items = [];
     PAGES.forEach(p => items.push({ label: p.label, hint: "Página", href: p.href }));
-    DB.get("products").forEach(p => items.push({ label: p.name, hint: "Produto · " + fmt.money(p.price), href: "produtos.html" }));
-    DB.get("ingredients").forEach(i => items.push({ label: i.name, hint: "Estoque · " + i.stock + i.unit, href: "estoque.html" }));
+    (DB.get("products") || []).forEach(p => items.push({ label: p.name, hint: "Produto · " + fmt.money(p.price), href: "produtos.html" }));
+    (DB.get("ingredients") || []).forEach(i => items.push({ label: i.name, hint: "Estoque · " + i.stock + i.unit, href: "estoque.html" }));
     items.push({ label: "Alternar tema claro/escuro", hint: "Comando", action: () => {
       const cur = document.documentElement.getAttribute("data-theme");
       setTheme(cur === "dark" ? "light" : "dark"); closeCmdk();

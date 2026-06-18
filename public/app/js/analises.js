@@ -1,11 +1,11 @@
 /* ANÁLISES — insights e tendências calculadas a partir dos dados reais. */
 window.addEventListener("DOMContentLoaded", () => {
   const content = UI.renderShell("analises", "Análises");
-  const sales = DB.get("sales");
-  const products = DB.get("products");
-  const customers = DB.get("customers");
+  const sales = DB.get("sales") || [];
+  const products = DB.get("products") || [];
+  const customers = DB.get("customers") || [];
   const waste = DB.get("waste") || [];
-  const ingredients = DB.get("ingredients");
+  const ingredients = DB.get("ingredients") || [];
 
   // Lucro por produto (real)
   const profitPP = {};
@@ -104,8 +104,8 @@ window.addEventListener("DOMContentLoaded", () => {
         <h3 class="mt-0 mb-3" style="font-size:14px">Clientes VIP</h3>
         ${customers.sort((a,b)=>b.total-a.total).slice(0,5).map(c => `
           <div class="list-item">
-            <div class="avatar-sq">${c.name.split(" ").map(x=>x[0]).join("").slice(0,2)}</div>
-            <div class="meta"><strong>${c.name}</strong><small>${c.orders} pedidos · ticket médio ${fmt.money(c.total/c.orders)}</small></div>
+            <div class="avatar-sq">${(c.name||"?").split(" ").map(x=>x[0]).join("").slice(0,2)}</div>
+            <div class="meta"><strong>${c.name || "—"}</strong><small>${c.orders} pedidos · ticket médio ${fmt.money(c.total/c.orders)}</small></div>
             <span class="badge ${c.tier==='vip'?'ok':c.tier==='frequente'?'info':''}">${c.tier}</span>
           </div>`).join("")}
       </div>

@@ -32,8 +32,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- VENDAS ---------- */
   function renderVendas() {
-    const sales = DB.get("sales").slice(-30).reverse();
-    const products = DB.get("products");
+    const sales = (DB.get("sales") || []).slice(-30).reverse();
+    const products = DB.get("products") || [];
     return `
       <div class="card">
         <div class="table-wrap">
@@ -42,7 +42,7 @@ window.addEventListener("DOMContentLoaded", () => {
               <th>Data</th><th>Produto</th><th class="num">Qtde</th><th>Pagamento</th><th class="num">Valor</th>
             </tr></thead>
             <tbody>
-              ${sales.map(s => {
+              ${sales.length ? sales.map(s => {
                 const p = products.find(x => x.id === s.product);
                 return `<tr>
                   <td>${fmt.date(s.date)}</td>
@@ -51,7 +51,7 @@ window.addEventListener("DOMContentLoaded", () => {
                   <td><span class="badge">${s.payment}</span></td>
                   <td class="num">${fmt.money(s.value)}</td>
                 </tr>`;
-              }).join("")}
+              }).join("") : `<tr><td colspan="5" class="muted tiny" style="text-align:center;padding:24px">Nenhuma venda registrada ainda.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -61,7 +61,7 @@ window.addEventListener("DOMContentLoaded", () => {
   /* ---------- COMPRAS ---------- */
   function renderCompras() {
     const purchases = DB.get("purchases") || [];
-    const ings = DB.get("ingredients");
+    const ings = DB.get("ingredients") || [];
     return `
       <div class="card">
         <div class="card-header"><h3>Histórico de compras</h3></div>
@@ -105,8 +105,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- PRODUÇÃO ---------- */
   function renderProducao() {
-    const prod = DB.get("production").slice().reverse();
-    const products = DB.get("products");
+    const prod = (DB.get("production") || []).slice().reverse();
+    const products = DB.get("products") || [];
     return `
       <div class="card">
         <div class="table-wrap">
@@ -133,7 +133,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- CAIXA ---------- */
   function renderCaixa() {
-    const c = DB.get("cash");
+    const c = DB.get("cash") || { status: "fechado" };
     const s = DB.cashSummary();
     const history = DB.get("cashHistory") || [];
     const ops = DB.get("cashOps") || [];
@@ -212,7 +212,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function bindCaixa() {
-    const open = DB.get("cash").status === "aberto";
+    const open = (DB.get("cash") || { status: "fechado" }).status === "aberto";
     if (!open) {
       document.getElementById("openCash").addEventListener("click", () => {
         UI.modal({
@@ -279,7 +279,11 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function openVendaModal() {
-    const products = DB.get("products");
+    const products = DB.get("products") || [];
+    if (!products.length) {
+      UI.modal({ title: "Nova venda", body: `<p class="tiny muted">Nenhum produto cadastrado ainda. Cadastre ao menos um produto antes de registrar uma venda.</p>`, primary: null });
+      return;
+    }
     UI.modal({
       title: "Nova venda",
       body: `
@@ -309,7 +313,11 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function openCompraModal() {
-    const ings = DB.get("ingredients");
+    const ings = DB.get("ingredients") || [];
+    if (!ings.length) {
+      UI.modal({ title: "Nova compra", body: `<p class="tiny muted">Nenhum ingrediente cadastrado. Cadastre ingredientes antes de registrar compras.</p>`, primary: null });
+      return;
+    }
     UI.modal({
       title: "Nova compra",
       body: `
@@ -339,7 +347,11 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function openProducaoModal() {
-    const products = DB.get("products");
+    const products = DB.get("products") || [];
+    if (!products.length) {
+      UI.modal({ title: "Nova produção", body: `<p class="tiny muted">Nenhum produto cadastrado. Cadastre um produto antes de registrar produção.</p>`, primary: null });
+      return;
+    }
     UI.modal({
       title: "Nova produção",
       body: `

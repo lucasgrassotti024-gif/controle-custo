@@ -4,6 +4,10 @@
     const w = container.clientWidth || 600;
     const h = opts.height || 220;
     const pad = { t: 16, r: 16, b: 26, l: 36 };
+    if (!Array.isArray(data) || !data.length) {
+      container.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-muted);font-size:13px">Sem dados suficientes para o gráfico.</div>`;
+      return;
+    }
     const max = Math.max(...data.map(d => d.v)) * 1.1 || 1;
     const min = 0;
     const xStep = (w - pad.l - pad.r) / Math.max(1, data.length - 1);
@@ -44,6 +48,10 @@
     const w = container.clientWidth || 600;
     const h = opts.height || 220;
     const pad = { t: 16, r: 16, b: 26, l: 36 };
+    if (!Array.isArray(data) || !data.length) {
+      container.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-muted);font-size:13px">Sem dados suficientes para o gráfico.</div>`;
+      return;
+    }
     const max = Math.max(...data.map(d => d.v)) * 1.15 || 1;
     const bw = (w - pad.l - pad.r) / data.length;
     const bars = data.map((d, i) => {
@@ -59,6 +67,10 @@
   function sparkline(container, data, color) {
     const w = container.clientWidth || 80;
     const h = container.clientHeight || 32;
+    if (!Array.isArray(data) || !data.length) {
+      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%"></svg>`;
+      return;
+    }
     const max = Math.max(...data) || 1;
     const min = Math.min(...data);
     const step = w / Math.max(1, data.length - 1);

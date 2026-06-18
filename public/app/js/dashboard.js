@@ -2,13 +2,14 @@
 window.addEventListener("DOMContentLoaded", () => {
   const content = UI.renderShell("dashboard", "Dashboard");
 
-  const sales = DB.get("sales");
-  const products = DB.get("products");
-  const ingredients = DB.get("ingredients");
-  const expenses = DB.get("expenses");
+  const sales = DB.get("sales") || [];
+  const products = DB.get("products") || [];
+  const ingredients = DB.get("ingredients") || [];
+  const expenses = DB.get("expenses") || [];
   const waste = DB.get("waste") || [];
-  const goals = DB.get("settings.goals");
-  const user = DB.get("user");
+  const goals = DB.get("settings.goals") || { daily: 0, weekly: 0, monthly: 0 };
+  const user = DB.get("user") || { name: "", role: "" };
+  const displayName = user.name ? user.name.split(" ")[0] : "Usuário";
 
   /* ---------- Agregações reais ---------- */
   const today = new Date(); today.setHours(0,0,0,0);
@@ -98,7 +99,7 @@ window.addEventListener("DOMContentLoaded", () => {
   content.innerHTML = `
     <div class="row-between mb-4">
       <div>
-        <h2 class="page-title">${saud}, ${user.name.split(" ")[0]} 👋</h2>
+        <h2 class="page-title">${saud}, ${displayName} 👋</h2>
         <p class="page-subtitle">Resumo do seu negócio em tempo real.</p>
       </div>
       <div class="row">
@@ -185,11 +186,15 @@ window.addEventListener("DOMContentLoaded", () => {
       </div>
       <div class="card card-pad">
         <h3 class="mt-0 mb-3" style="font-size:14px">Atividade recente</h3>
-        ${DB.get("audit").slice(0, 8).map(a => `
-          <div class="list-item">
-            <div class="avatar-sq">${(a.user || "?").split(" ").map(x=>x[0]).join("").slice(0,2)}</div>
-            <div class="meta"><strong>${a.action}</strong><small>${a.user} · ${a.date}</small></div>
-          </div>`).join("")}
+        ${(() => {
+          const audit = DB.get("audit") || [];
+          if (!audit.length) return `<p class="tiny muted">Nenhuma atividade registrada ainda.</p>`;
+          return audit.slice(0, 8).map(a => `
+            <div class="list-item">
+              <div class="avatar-sq">${(a.user || "?").split(" ").map(x=>x[0]).join("").slice(0,2)}</div>
+              <div class="meta"><strong>${a.action}</strong><small>${a.user} · ${a.date}</small></div>
+            </div>`).join("");
+        })()}
       </div>
     </div>
   `;

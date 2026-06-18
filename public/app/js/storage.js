@@ -32,78 +32,25 @@
   /* ---------- Seeds (dados iniciais somente quando vazio) ---------- */
   const seed = () => ({
     settings: {
-      brand: "Savor",
-      tagline: "Gestão Inteligente",
+      brand: "",
+      tagline: "",
       currency: "BRL",
       theme: "auto",
-      goals: { daily: 800, weekly: 5000, monthly: 22000 },
+      goals: { daily: 0, weekly: 0, monthly: 0 },
     },
-    user: { name: "Marina Costa", role: "Proprietária", initials: "MC" },
-    ingredients: [
-      { id: "i1", name: "Chocolate 70%", unit: "kg", stock: 4.2, min: 2, cost: 78.5, lastBuy: "2026-05-12", supplier: "CacauBR" },
-      { id: "i2", name: "Manteiga sem sal", unit: "kg", stock: 1.8, min: 1.5, cost: 52.0, lastBuy: "2026-05-18", supplier: "Lácteos Vale" },
-      { id: "i3", name: "Açúcar refinado", unit: "kg", stock: 8.5, min: 5, cost: 5.4, lastBuy: "2026-05-10", supplier: "Mercado Central" },
-      { id: "i4", name: "Farinha de trigo", unit: "kg", stock: 6.0, min: 5, cost: 6.2, lastBuy: "2026-05-15", supplier: "Mercado Central" },
-      { id: "i5", name: "Ovos", unit: "un", stock: 42, min: 30, cost: 0.85, lastBuy: "2026-05-20", supplier: "Granja Santa Fé" },
-      { id: "i6", name: "Nozes", unit: "kg", stock: 0.6, min: 1, cost: 95.0, lastBuy: "2026-04-28", supplier: "Importadora Nuts" },
-      { id: "i7", name: "Café em grãos", unit: "kg", stock: 2.4, min: 2, cost: 68.0, lastBuy: "2026-05-22", supplier: "Cafés do Sul" },
-      { id: "i8", name: "Leite integral", unit: "L", stock: 9, min: 6, cost: 5.9, lastBuy: "2026-05-23", supplier: "Lácteos Vale" },
-    ],
-    products: [
-      { id: "p1", name: "Brownie Tradicional", category: "Brownies", price: 12.0, description: "", recipe: [
-        { ing: "i1", qty: 0.05 }, { ing: "i2", qty: 0.03 }, { ing: "i3", qty: 0.04 },
-        { ing: "i4", qty: 0.03 }, { ing: "i5", qty: 1 }
-      ]},
-      { id: "p2", name: "Brownie Premium c/ Nozes", category: "Brownies", price: 18.0, description: "", recipe: [
-        { ing: "i1", qty: 0.07 }, { ing: "i2", qty: 0.035 }, { ing: "i3", qty: 0.04 },
-        { ing: "i4", qty: 0.03 }, { ing: "i5", qty: 1 }, { ing: "i6", qty: 0.02 }
-      ]},
-      { id: "p3", name: "Cookie Duplo Chocolate", category: "Cookies", price: 8.0, description: "", recipe: [
-        { ing: "i1", qty: 0.03 }, { ing: "i2", qty: 0.02 }, { ing: "i3", qty: 0.025 },
-        { ing: "i4", qty: 0.03 }, { ing: "i5", qty: 0.5 }
-      ]},
-      { id: "p4", name: "Café Espresso", category: "Bebidas", price: 7.0, description: "", recipe: [
-        { ing: "i7", qty: 0.009 }
-      ]},
-      { id: "p5", name: "Cappuccino", category: "Bebidas", price: 11.0, description: "", recipe: [
-        { ing: "i7", qty: 0.009 }, { ing: "i8", qty: 0.15 }
-      ]},
-    ],
-    sales: generateSales(),
-    expenses: [
-      { id: "e1", date: "2026-05-01", category: "Aluguel", value: 2400, fixed: true, note: "Loja Centro" },
-      { id: "e2", date: "2026-05-05", category: "Energia", value: 480, fixed: true, note: "" },
-      { id: "e3", date: "2026-05-08", category: "Embalagens", value: 320, fixed: false, note: "" },
-      { id: "e4", date: "2026-05-15", category: "Marketing", value: 250, fixed: false, note: "Instagram Ads" },
-      { id: "e5", date: "2026-05-20", category: "Salários", value: 3200, fixed: true, note: "" },
-    ],
-    customers: [
-      { id: "c1", name: "Ana Beatriz", orders: 14, total: 386, last: "2026-05-23", tier: "vip" },
-      { id: "c2", name: "Rodrigo Lima", orders: 9, total: 218, last: "2026-05-21", tier: "frequente" },
-      { id: "c3", name: "Juliana Reis", orders: 21, total: 612, last: "2026-05-24", tier: "vip" },
-      { id: "c4", name: "Pedro Santos", orders: 4, total: 88, last: "2026-05-18", tier: "novo" },
-      { id: "c5", name: "Carla Mendes", orders: 7, total: 165, last: "2026-05-22", tier: "frequente" },
-    ],
-    waste: [
-      { id: "w1", date: "2026-05-18", item: "Brownie Tradicional", qty: 3, reason: "Vencimento", cost: 24 },
-      { id: "w2", date: "2026-05-21", item: "Cookie Duplo Chocolate", qty: 5, reason: "Queimou", cost: 18 },
-      { id: "w3", date: "2026-05-23", item: "Cappuccino", qty: 2, reason: "Erro de pedido", cost: 7 },
-    ],
-    production: [
-      { id: "pr1", date: "2026-05-22", product: "p1", qty: 24, cost: 86 },
-      { id: "pr2", date: "2026-05-23", product: "p2", qty: 12, cost: 96 },
-      { id: "pr3", date: "2026-05-24", product: "p3", qty: 30, cost: 72 },
-    ],
+    user: { name: "", role: "", initials: "" },
+    ingredients: [],
+    products: [],
+    sales: [],
+    expenses: [],
+    customers: [],
+    waste: [],
+    production: [],
     purchases: [],          // NOVO: histórico de compras
     stockMovements: [],     // NOVO: histórico unificado de movimentações de estoque
     cashHistory: [],        // NOVO: histórico de fechamentos de caixa
     cashOps: [],            // NOVO: sangrias e suprimentos do caixa atual
-    audit: [
-      { date: "2026-05-24 09:12", user: "Marina C.", action: "Ajustou preço de Brownie Premium", details: "" },
-      { date: "2026-05-24 08:40", user: "Marina C.", action: "Abriu caixa do dia (R$ 100,00)", details: "" },
-      { date: "2026-05-23 19:55", user: "Lucas T.", action: "Registrou desperdício (2x Cappuccino)", details: "" },
-      { date: "2026-05-23 14:20", user: "Marina C.", action: "Compra de Chocolate 70% (3kg)", details: "" },
-    ],
+    audit: [],
     cash: { open: 0, openedAt: null, status: "fechado" },
   });
 
@@ -171,8 +118,13 @@
       return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     },
     _user() {
-      const u = this.get("user");
-      return u ? `${u.name.split(" ")[0]} ${u.name.split(" ").slice(-1)[0][0]}.` : "Sistema";
+      const u = this.get("user") || { name: "" };
+      const name = (u.name || "").trim();
+      if (!name) return "Sistema";
+      const parts = name.split(" ").filter(Boolean);
+      const first = parts[0] || "Sistema";
+      const lastInitial = parts.length > 1 ? parts[parts.length - 1][0] : "";
+      return lastInitial ? `${first} ${lastInitial}.` : first;
     },
 
     /* ============ AUDITORIA ============ */

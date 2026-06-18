@@ -3,7 +3,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const content = UI.renderShell("produtos", "Produtos");
 
   function draw() {
-    const products = DB.get("products");
+    const products = DB.get("products") || [];
 
     content.innerHTML = `
       <div class="row-between mb-4">
@@ -85,7 +85,7 @@ window.addEventListener("DOMContentLoaded", () => {
   function sim() {
     const id = document.getElementById("simProd").value;
     const pct = parseFloat(document.getElementById("simPct").value) || 0;
-    const p = DB.get("products").find(x => x.id === id);
+    const p = (DB.get("products") || []).find(x => x.id === id);
     if (!p) return;
     const cost = recipeCost(p);
     const ideal = suggestedPrice(p, pct);
@@ -99,9 +99,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- Modal completo de produto: edição + receita ---------- */
   function openProd(id) {
-    const p = DB.get("products").find(x => x.id === id);
+    const p = (DB.get("products") || []).find(x => x.id === id);
     if (!p) return;
-    const ings = DB.get("ingredients");
+    const ings = DB.get("ingredients") || [];
     const { cost, margin, pct } = productMargin(p);
     const recipeRows = p.recipe.map((r, idx) => recipeRowHtml(r, idx, ings)).join("");
 
@@ -157,6 +157,7 @@ window.addEventListener("DOMContentLoaded", () => {
     root.addEventListener("change", recompute);
 
     root.querySelector("#ep_addRow").addEventListener("click", () => {
+      if (!ings.length) { UI.toast("Cadastre ingredientes antes de editar a receita.", "warn"); return; }
       const tbody = root.querySelector("#recipeTable tbody");
       if (tbody.querySelector(".muted")) tbody.innerHTML = "";
       const newRow = document.createElement("tr");
@@ -198,7 +199,7 @@ window.addEventListener("DOMContentLoaded", () => {
     return `<tr>${recipeRowInner(r, ings)}</tr>`;
   }
   function recipeRowInner(r, ings) {
-    const cur = ings.find(i => i.id === r.ing) || ings[0];
+    const cur = ings.find(i => i.id === r.ing) || ings[0] || { unit: "", cost: 0 };
     return `
       <td><select class="select rc_ing">${ings.map(i => `<option value="${i.id}" ${i.id===r.ing?"selected":""}>${i.name}</option>`).join("")}</select></td>
       <td class="num"><input class="input rc_qty" type="number" step="0.001" min="0" value="${r.qty}"/></td>
@@ -212,7 +213,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const sel = tr.querySelector(".rc_ing");
     const qty = tr.querySelector(".rc_qty");
     const upd = () => {
-      const ings = DB.get("ingredients");
+      const ings = DB.get("ingredients") || [];
       const ing = ings.find(i => i.id === sel.value);
       if (!ing) return;
       tr.querySelector(".rc_unit").textContent = ing.unit;

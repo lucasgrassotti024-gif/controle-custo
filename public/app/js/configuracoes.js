@@ -11,7 +11,7 @@ window.addEventListener("DOMContentLoaded", () => {
   let active = "geral";
 
   function renderGeral() {
-    const s = DB.get("settings");
+    const s = DB.get("settings") || { brand: "", tagline: "" };
     return `
       <div class="card card-pad">
         <h3 class="mt-0 mb-4" style="font-size:14px">Dados do negócio</h3>
@@ -26,16 +26,10 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderUsuarios() {
-    const users = [
-      { name: "Marina Costa", role: "Proprietária", email: "marina@savor.com", perm: "Total" },
-      { name: "Lucas Tavares", role: "Atendente", email: "lucas@savor.com", perm: "Operações" },
-      { name: "Renata Lopes", role: "Cozinha", email: "renata@savor.com", perm: "Produção · Estoque" },
-    ];
     return `
-      <div class="card"><div class="card-header"><h3>Equipe</h3><button class="btn btn-primary btn-sm">${UI.ICONS.plus} Convidar</button></div>
-        <div class="table-wrap"><table class="table"><thead><tr><th>Nome</th><th>Cargo</th><th>Email</th><th>Permissões</th></tr></thead><tbody>
-          ${users.map(u => `<tr><td><strong>${u.name}</strong></td><td>${u.role}</td><td class="muted">${u.email}</td><td><span class="badge info">${u.perm}</span></td></tr>`).join("")}
-        </tbody></table></div>
+      <div class="card card-pad">
+        <h3 class="mt-0 mb-3" style="font-size:14px">Equipe</h3>
+        <p class="tiny muted">Nenhum usuário cadastrado. Em breve será possível gerenciar usuários diretamente por aqui.</p>
       </div>`;
   }
 
@@ -79,10 +73,11 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderAudit() {
+    const audit = DB.get("audit") || [];
     return `
       <div class="card"><div class="table-wrap">
         <table class="table"><thead><tr><th>Data</th><th>Usuário</th><th>Ação</th></tr></thead>
-          <tbody>${DB.get("audit").map(a => `<tr><td>${a.date}</td><td>${a.user}</td><td>${a.action}</td></tr>`).join("")}</tbody>
+          <tbody>${audit.length ? audit.map(a => `<tr><td>${a.date}</td><td>${a.user}</td><td>${a.action}</td></tr>`).join("") : `<tr><td colspan="3" class="muted tiny" style="text-align:center;padding:24px">Nenhuma auditoria registrada.</td></tr>`}</tbody>
         </table>
       </div></div>`;
   }

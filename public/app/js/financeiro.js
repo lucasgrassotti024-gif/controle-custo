@@ -23,8 +23,8 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderFluxo() {
-    const sales = DB.get("sales");
-    const expenses = DB.get("expenses");
+    const sales = DB.get("sales") || [];
+    const expenses = DB.get("expenses") || [];
     const totalIn = sales.reduce((s,x)=>s+x.value,0);
     const totalOut = expenses.reduce((s,x)=>s+x.value,0);
     // Previsão simples: média diária dos últimos 30 dias * 30
@@ -47,26 +47,26 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderSaidas() {
-    const exps = DB.get("expenses").slice().sort((a,b) => (b.date||"").localeCompare(a.date||""));
+    const exps = (DB.get("expenses") || []).slice().sort((a,b) => (b.date||"").localeCompare(a.date||""));
     return `
       <div class="card"><div class="table-wrap">
         <table class="table"><thead><tr>
           <th>Data</th><th>Categoria</th><th>Tipo</th><th>Obs.</th><th class="num">Valor</th>
         </tr></thead><tbody>
-          ${exps.map(e => `<tr>
+          ${exps.length ? exps.map(e => `<tr>
             <td>${fmt.date(e.date)}</td>
             <td><strong>${e.category}</strong></td>
             <td><span class="badge ${e.fixed ? 'info' : ''}">${e.fixed ? 'Fixa' : 'Variável'}</span></td>
             <td class="muted">${e.note || '—'}</td>
             <td class="num">${fmt.money(e.value)}</td>
-          </tr>`).join("")}
+          </tr>`).join("") : `<tr><td colspan="5" class="muted tiny" style="text-align:center;padding:24px">Nenhuma despesa registrada ainda.</td></tr>`}
         </tbody></table>
       </div></div>`;
   }
 
   function renderContas() {
     // Contas a pagar = despesas fixas projetadas; a receber = média de vendas (simplificado e real-based)
-    const exps = DB.get("expenses").filter(e => e.fixed);
+    const exps = (DB.get("expenses") || []).filter(e => e.fixed);
     const todayStr = new Date().toISOString().slice(0,10);
     const items = exps.map(e => ({
       type: "Pagar", who: e.category + (e.note ? " · " + e.note : ""),
@@ -89,8 +89,8 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderMetas() {
-    const goals = DB.get("settings.goals");
-    const sales = DB.get("sales");
+    const goals = DB.get("settings.goals") || { daily: 0, weekly: 0, monthly: 0 };
+    const sales = DB.get("sales") || [];
     const today = new Date(); today.setHours(0,0,0,0);
     const startWeek = new Date(today); startWeek.setDate(today.getDate() - today.getDay());
     const ym = today.toISOString().slice(0,7);
@@ -148,7 +148,7 @@ window.addEventListener("DOMContentLoaded", () => {
       });
     });
     if (active === "fluxo") {
-      const sales = DB.get("sales");
+      const sales = DB.get("sales") || [];
       const byDay = {};
       sales.forEach(s => byDay[s.date] = (byDay[s.date] || 0) + s.value);
       const series = Object.keys(byDay).sort().map(d => ({ l: fmt.date(d), v: byDay[d] }));

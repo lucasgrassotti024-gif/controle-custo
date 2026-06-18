@@ -3,7 +3,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const content = UI.renderShell("estoque", "Estoque");
 
   function draw() {
-    const ings = DB.get("ingredients");
+    const ings = DB.get("ingredients") || [];
     const low = ings.filter(i => i.stock <= i.min);
     const totalValue = ings.reduce((s, i) => s + i.stock * i.cost, 0);
     const movs = DB.get("stockMovements") || [];
@@ -47,7 +47,7 @@ window.addEventListener("DOMContentLoaded", () => {
               <th>Ingrediente</th><th>Fornecedor</th><th class="num">Estoque</th><th class="num">Mínimo</th><th class="num">Custo</th><th class="num">Valor total</th><th>Status</th>
             </tr></thead>
             <tbody>
-              ${ings.map(i => {
+              ${ings.length ? ings.map(i => {
                 const status = i.stock <= i.min ? `<span class="badge warn"><i class="dot"></i> Baixo</span>`
                   : i.stock <= i.min * 1.5 ? `<span class="badge info"><i class="dot"></i> Atenção</span>`
                   : `<span class="badge ok"><i class="dot"></i> OK</span>`;
@@ -60,7 +60,7 @@ window.addEventListener("DOMContentLoaded", () => {
                   <td class="num">${fmt.money(i.stock * i.cost)}</td>
                   <td>${status}</td>
                 </tr>`;
-              }).join("")}
+              }).join("") : `<tr><td colspan="7" class="muted tiny" style="text-align:center;padding:24px">Nenhum ingrediente cadastrado ainda.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -124,7 +124,11 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function openEntrada() {
-    const ings = DB.get("ingredients");
+    const ings = DB.get("ingredients") || [];
+    if (!ings.length) {
+      UI.modal({ title: "Entrada de estoque", body: `<p class="tiny muted">Nenhum ingrediente cadastrado. Cadastre ao menos um ingrediente antes de registrar uma entrada.</p>`, primary: null });
+      return;
+    }
     UI.modal({
       title: "Entrada de estoque (compra)",
       body: `
@@ -152,7 +156,11 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function openAjuste() {
-    const ings = DB.get("ingredients");
+    const ings = DB.get("ingredients") || [];
+    if (!ings.length) {
+      UI.modal({ title: "Ajuste manual de estoque", body: `<p class="tiny muted">Nenhum ingrediente cadastrado. Cadastre ao menos um ingrediente antes de ajustar o estoque.</p>`, primary: null });
+      return;
+    }
     UI.modal({
       title: "Ajuste manual de estoque",
       body: `
@@ -177,7 +185,11 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function openWaste() {
-    const ings = DB.get("ingredients");
+    const ings = DB.get("ingredients") || [];
+    if (!ings.length) {
+      UI.modal({ title: "Registrar desperdício", body: `<p class="tiny muted">Nenhum ingrediente cadastrado. Cadastre ao menos um ingrediente antes de registrar desperdício.</p>`, primary: null });
+      return;
+    }
     UI.modal({
       title: "Registrar desperdício",
       body: `
@@ -197,7 +209,8 @@ window.addEventListener("DOMContentLoaded", () => {
         if (!qty || qty <= 0) { UI.toast("Quantidade inválida.", "warn"); return false; }
         if (!reason) { UI.toast("Motivo obrigatório.", "warn"); return false; }
         // Ajusta estoque com motivo de desperdício e registra na lista de desperdícios.
-        const ing = DB.get("ingredients").find(i => i.id === sel.value);
+        const ing = (DB.get("ingredients") || []).find(i => i.id === sel.value);
+        if (!ing) { UI.toast("Ingrediente inválido.", "warn"); return false; }
         if (ing.stock < qty) { UI.toast("Quantidade maior que o estoque disponível.", "warn"); return false; }
         const adj = DB.adjustStock({ ingId: sel.value, newQty: +(ing.stock - qty).toFixed(4), reason: "Desperdício: " + reason });
         if (!adj.ok) { UI.toast(adj.error, "warn"); return false; }
