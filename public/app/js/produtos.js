@@ -59,6 +59,7 @@ window.addEventListener("DOMContentLoaded", () => {
             <div class="field"><label>Nome</label><input class="input" id="np_name"/></div>
             <div class="field"><label>Categoria</label><input class="input" id="np_cat" value="Geral"/></div>
             <div class="field"><label>Preço</label><input class="input" type="number" id="np_price" step="0.01" min="0"/></div>
+            <div class="field"><label>Custo</label><input class="input" type="number" id="np_cost" step="0.01" min="0" value="0"/></div>
           </div>
           <div class="field"><label>Descrição</label><input class="input" id="np_desc" placeholder="Opcional"/></div>
           <p class="tiny muted mt-3">A ficha técnica poderá ser editada após criar o produto.</p>`,
@@ -68,6 +69,7 @@ window.addEventListener("DOMContentLoaded", () => {
             name: root.querySelector("#np_name").value,
             category: root.querySelector("#np_cat").value,
             price: parseFloat(root.querySelector("#np_price").value),
+            cost: parseFloat(root.querySelector("#np_cost").value),
             description: root.querySelector("#np_desc").value,
           });
           if (!r.ok) { UI.toast(r.error, "warn"); return false; }
@@ -110,8 +112,9 @@ window.addEventListener("DOMContentLoaded", () => {
         <div class="field"><label>Nome</label><input class="input" id="ep_name" value="${escapeHtml(p.name)}"/></div>
         <div class="field"><label>Categoria</label><input class="input" id="ep_cat" value="${escapeHtml(p.category)}"/></div>
         <div class="field"><label>Preço</label><input class="input" id="ep_price" type="number" step="0.01" min="0" value="${p.price}"/></div>
-        <div class="field"><label>Descrição</label><input class="input" id="ep_desc" value="${escapeHtml(p.description || "")}"/></div>
+        <div class="field"><label>Custo manual</label><input class="input" id="ep_cost_manual" type="number" step="0.01" min="0" value="${p.cost || 0}"/></div>
       </div>
+      <div class="field mb-3"><label>Descrição</label><input class="input" id="ep_desc" value="${escapeHtml(p.description || "")}"/></div>
       <div class="grid grid-2 mb-3">
         <div><div class="tiny muted">Custo unit. atual</div><strong id="ep_cost">${fmt.money(cost)}</strong></div>
         <div><div class="tiny muted">Margem atual</div><strong style="color:var(--accent)" id="ep_margin">${fmt.pct(pct,1)} · ${fmt.money(margin)}</strong></div>
@@ -174,6 +177,7 @@ window.addEventListener("DOMContentLoaded", () => {
         name: root.querySelector("#ep_name").value,
         category: root.querySelector("#ep_cat").value,
         price: parseFloat(root.querySelector("#ep_price").value),
+        cost: parseFloat(root.querySelector("#ep_cost_manual").value),
         description: root.querySelector("#ep_desc").value,
       });
       if (!upd.ok) { UI.toast(upd.error, "warn"); return; }

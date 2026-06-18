@@ -374,13 +374,14 @@
     },
 
     /* ============ PRODUTOS / RECEITAS ============ */
-    addProduct({ name, category, price, description }) {
+    addProduct({ name, category, price, cost, description }) {
       if (!name || !name.trim()) return { ok: false, error: "Nome obrigatório." };
       if (price == null || price < 0) return { ok: false, error: "Preço inválido." };
       const data = this.load();
       const p = {
         id: this._id("p"), name: name.trim(),
         category: category || "Geral", price: +price,
+        cost: cost != null ? +cost : 0,
         description: description || "", recipe: [],
       };
       data.products.push(p);
@@ -399,6 +400,10 @@
       if (patch.price !== undefined) {
         if (patch.price < 0) return { ok: false, error: "Preço não pode ser negativo." };
         p.price = +patch.price;
+      }
+      if (patch.cost !== undefined) {
+        if (patch.cost < 0) return { ok: false, error: "Custo não pode ser negativo." };
+        p.cost = +patch.cost;
       }
       if (patch.category !== undefined) p.category = patch.category;
       if (patch.description !== undefined) p.description = patch.description;
@@ -459,6 +464,11 @@
 
   /* ---------- Helpers de domínio ---------- */
   function recipeCost(product) {
+    // Se tiver custo manual definido e maior que 0, usa esse valor
+    if (product.cost != null && product.cost > 0) {
+      return product.cost;
+    }
+    // Caso contrário, calcula baseado na receita (ingredientes)
     const ings = DB.get("ingredients");
     return product.recipe.reduce((sum, r) => {
       const ing = ings.find(i => i.id === r.ing);
