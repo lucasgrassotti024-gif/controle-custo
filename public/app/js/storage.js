@@ -19,14 +19,93 @@
 
   /* ---------- Storage adapter (substituível por Firebase) ---------- */
   const Storage = {
-    read(key) {
-      try { return JSON.parse(localStorage.getItem(key) || "null"); }
-      catch { return null; }
+    async read(key) {
+      // Try Firestore first
+      if (window.FirebaseDB) {
+        try {
+          console.log(`[Firestore] Attempting to read key "${key}" from collection "app" document "savor_db"`);
+          const docRef = window.firebase.doc(window.FirebaseDB, "app", "savor_db");
+          const docSnap = await window.firebase.getDoc(docRef);
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            if (data && data[key] !== undefined) {
+              console.log(`[Firestore] Read success: key "${key}" found`);
+              // Also update localStorage as cache
+              try { localStorage.setItem(key, JSON.stringify(data[key])); } catch {}
+              return data[key];
+            } else {
+              console.log(`[Firestore] Read: key "${key}" not found in document`);
+            }
+          } else {
+            console.log(`[Firestore] Document "savor_db" does not exist yet, will use localStorage`);
+          }
+        } catch (error) {
+          console.error(`[Firestore] Error reading key "${key}":`, error);
+        }
+      } else {
+        console.warn(`[Firestore] Not initialized, falling back to localStorage`);
+      }
+      // Fallback to localStorage
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || "null");
+        console.log(`[localStorage] Read key "${key}" (fallback)`);
+        return value;
+      } catch { return null; }
     },
-    write(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    async write(key, value) {
+      // Try Firestore first
+      if (window.FirebaseDB) {
+        try {
+          console.log(`[Firestore] Attempting to write key "${key}" to collection "app" document "savor_db"`);
+          const docRef = window.firebase.doc(window.FirebaseDB, "app", "savor_db");
+          const docSnap = await window.firebase.getDoc(docRef);
+          let data = {};
+          if (docSnap.exists()) {
+            data = docSnap.data();
+            console.log(`[Firestore] Document exists, will merge data`);
+          } else {
+            console.log(`[Firestore] Document does not exist, will create new`);
+          }
+          data[key] = value;
+          await window.firebase.setDoc(docRef, data, { merge: true });
+          console.log(`[Firestore] Write success: key "${key}" saved to Firestore`);
+          // Also update localStorage as cache
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+          return;
+        } catch (error) {
+          console.error(`[Firestore] Error writing key "${key}":`, error);
+        }
+      } else {
+        console.warn(`[Firestore] Not initialized, falling back to localStorage`);
+      }
+      // Fallback to localStorage
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        console.log(`[localStorage] Write key "${key}" (fallback)`);
+      } catch {}
     },
-    remove(key) { try { localStorage.removeItem(key); } catch {} },
+    async remove(key) {
+      // Try Firestore first
+      if (window.FirebaseDB) {
+        try {
+          console.log(`[Firestore] Attempting to remove key "${key}" from collection "app" document "savor_db"`);
+          const docRef = window.firebase.doc(window.FirebaseDB, "app", "savor_db");
+          const docSnap = await window.firebase.getDoc(docRef);
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            delete data[key];
+            await window.firebase.setDoc(docRef, data, { merge: true });
+            console.log(`[Firestore] Remove success: key "${key}" removed from Firestore`);
+          } else {
+            console.log(`[Firestore] Document does not exist, nothing to remove`);
+          }
+        } catch (error) {
+          console.error(`[Firestore] Error removing key "${key}":`, error);
+        }
+      }
+      // Fallback to localStorage
+      try { localStorage.removeItem(key); } catch {}
+    },
   };
 
   /* ---------- Seeds (dados iniciais somente quando vazio) ---------- */
@@ -97,12 +176,41 @@
 
     load() {
       if (this._data) return this._data;
-      const raw = Storage.read(KEY);
+      // First try localStorage for immediate response
+      const localRaw = localStorage.getItem(KEY);
+      if (localRaw) {
+        try {
+          this._data = migrate(JSON.parse(localRaw));
+          // Load from Firestore in background
+          Storage.read(KEY).then(firestoreRaw => {
+            if (firestoreRaw) {
+              this._data = migrate(firestoreRaw);
+              this.save();
+            }
+          });
+          return this._data;
+        } catch {}
+      }
+      // If no localStorage, load from Firestore synchronously (will use localStorage fallback)
+      // This is a fallback - in reality Firestore is async, so we use localStorage
+      const raw = JSON.parse(localStorage.getItem(KEY) || "null");
       this._data = raw ? migrate(raw) : seed();
+      // Trigger async Firestore load
+      Storage.read(KEY).then(firestoreRaw => {
+        if (firestoreRaw) {
+          this._data = migrate(firestoreRaw);
+          this.save();
+        }
+      });
       this.save();
       return this._data;
     },
-    save() { Storage.write(KEY, this._data); },
+    save() {
+      // Save to localStorage immediately
+      try { localStorage.setItem(KEY, JSON.stringify(this._data)); } catch {}
+      // Save to Firestore in background
+      Storage.write(KEY, this._data);
+    },
     reset() { this._data = seed(); this.save(); },
     get(path) {
       const d = this.load();
