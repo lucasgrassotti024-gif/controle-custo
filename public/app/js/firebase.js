@@ -10,23 +10,41 @@
     measurementId: "G-QM7S7HHXDT"
   };
 
-  // Initialize Firebase
   if (!window.firebase) {
-    console.error("[Firebase] Error: Firebase SDK not loaded. Make sure to include Firebase SDK scripts in index.html");
+    console.error("[Firebase] SDK não carregado");
     return;
   }
 
   try {
+    console.log("[Firebase] Iniciando...");
+
     const app = window.firebase.initializeApp(firebaseConfig);
-    const db = window.firebase.getFirestore(app);
+
+    // Compat SDK
+    const db = window.firebase.firestore();
 
     window.FirebaseApp = app;
     window.FirebaseDB = db;
 
-    console.log("[Firebase] Initialized successfully");
-    console.log("[Firebase] Project ID:", firebaseConfig.projectId);
-    console.log("[Firebase] Firestore connected");
+    console.log("[Firebase] Inicializado com sucesso");
+    console.log("[Firebase] Project:", firebaseConfig.projectId);
+    console.log("[Firebase] DB:", db);
+
+    // TESTE DE ESCRITA
+    db.collection("teste")
+      .doc("conexao")
+      .set({
+        mensagem: "funcionou",
+        data: new Date().toISOString()
+      })
+      .then(() => {
+        console.log("[Firebase] TESTE OK - Documento criado");
+      })
+      .catch((err) => {
+        console.error("[Firebase] TESTE ERRO:", err);
+      });
+
   } catch (error) {
-    console.error("[Firebase] Error initializing:", error);
+    console.error("[Firebase] Erro ao inicializar:", error);
   }
 })();
