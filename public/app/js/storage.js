@@ -14,6 +14,9 @@
  * caixa, estoque, produtos) DEVE passar pelos métodos DB.*.
  * Nenhuma página acessa arrays diretamente para mutação.
  * ============================================================ */
+
+console.log("=== STORAGE VERSAO 999 ===");
+
 (function () {
   const KEY = "savor_db_v1";
 
